@@ -1,0 +1,68 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+
+<nav class="container">
+  <ul>
+    <li><strong>🎥 Movie Catalog</strong></li>
+  </ul>
+  <ul>
+    {% if user.is_authenticated %}
+      <li>Welcome, <strong>{{ user.username }}</strong></li>
+      <li>
+        <form action="{% url 'logout' %}" method="post" style="display: inline; margin: 0;">
+          {% csrf_token %}
+          <button type="submit" class="outline contrast" style="padding: 5px 10px;">Logout</button>
+        </form>
+      </li>
+    {% else %}
+      <li><a href="{% url 'login' %}" role="button">Login</a></li>
+    {% endif %}
+  </ul>
+</nav>
+
+<main class="container">
+    <h1>Movie List</h1>
+
+    <form method="GET" action="{% url 'liste_films' %}" style="display: flex; gap: 10px; align-items: center;">
+        <input type="text" name="q" placeholder="Search by title..." value="{{ query|default:'' }}" style="flex: 1; margin-bottom: 0;">
+        <button type="submit" style="width: auto; margin-bottom: 0;">Search</button>
+        {% if query %}
+            <a href="{% url 'liste_films' %}" role="button" class="secondary" style="width: auto; margin-bottom: 0;">Clear</a>
+        {% endif %}
+    </form>
+
+    <div style="margin-bottom: 20px;">
+        <a href="{% url 'ajouter_film' %}" role="button">+ Add a new movie</a>
+    </div>
+
+    <section>
+        {% for film in films %}
+        <article>
+            <div style="display: flex; gap: 20px; align-items: stretch; flex-wrap: wrap;">
+                
+                <div class="poster-container">
+                    {% if film.poster %}
+                        <img src="{{ film.poster.url }}" alt="{{ film.title }}" style="width:150px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+                    {% else %}
+                        <div style="width:150px; height:100%; min-height:225px; background: #333; display: flex; align-items: center; justify-content: center; border-radius: 8px; text-align: center; font-size: 0.8rem; color: #bbb;">
+                            No Poster<br>Available
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div style="flex: 1; min-width: 250px; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0;">{{ film.title }} ({{ film.release_date|date:"Y" }})</h3>
+                    <p style="color: #00d1b2;"><strong>Director:</strong> {{ film.director }}</p>
+                    <p>{{ film.description|truncatewords:30 }}</p>
+                    
+                    <div style="display: flex; gap: 10px; margin-top: auto; padding-top: 20px;">
+                        <a href="{% url 'modifier_film' film.pk %}" role="button" class="outline">Edit</a>
+                        <a href="{% url 'supprimer_film' film.pk %}" role="button" class="outline contrast">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+            <p>No movies found in the catalog.</p>
+        {% endfor %}
+    </section>
+</main>

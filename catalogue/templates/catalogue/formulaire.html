@@ -1,0 +1,9 @@
+<h1>Movie Form</h1>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Movie</button>
+</form>
+<br>
+<a href="{% url 'liste_films' %}">Back to list</a>
